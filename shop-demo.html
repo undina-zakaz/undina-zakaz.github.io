@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ru">
+<head><meta name="robots" content="noindex,nofollow">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100e15">
+  <title>УНДИНА · Заказ товаров</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="client.css">
+<link rel="stylesheet" href="noir.css?v=4">
+</head>
+<body class="showroom">
+  <header class="site-header">
+    <a class="brand" href="demo.html">
+      <span class="brand-mark">У</span>
+      <span><b>УНДИНА</b><small>ЗАКАЗ ТОВАРОВ</small></span>
+    </a>
+    <div class="demoBar"><b>Демо</b><a class="demoLink" href="demo.html#orders">Заказы CRM →</a></div><div id="account-header" hidden>
+      <span id="account-name"></span>
+      <button id="logout-btn" type="button">Выйти</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section id="auth-screen" hidden>
+      <div class="intro">
+        <div class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</div>
+        <h1>Добро пожаловать<br><em>в УНДИНУ</em></h1>
+        <p>Войдите в аккаунт или зарегистрируйтесь, чтобы открыть каталог и оформить заказ.</p>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <button type="button" id="login-tab" class="active">Вход</button>
+          <button type="button" id="register-tab">Регистрация</button>
+        </div>
+
+        <form id="login-form">
+          <h2>Вход в аккаунт</h2>
+          <label>Электронная почта
+            <input name="email" type="email" required placeholder="name@example.com">
+          </label>
+          <label>Пароль
+            <input name="password" type="password" required>
+          </label>
+          <button class="submit-btn" type="submit">Войти</button>
+        </form>
+
+        <form id="register-form" hidden>
+          <h2>Регистрация покупателя</h2>
+          <label>ФИО
+            <input name="full_name" required placeholder="Иванов Иван Иванович">
+          </label>
+          <label>Телефон
+            <input name="phone" type="tel" required placeholder="+7 900 000-00-00">
+          </label>
+          <label>Название организации
+            <input name="organization_name" required placeholder="Название компании">
+          </label>
+          <label>ИНН
+            <input name="inn" placeholder="Необязательно">
+          </label>
+          <label>Электронная почта
+            <input name="email" type="email" required placeholder="name@example.com">
+          </label>
+          <label>Пароль
+            <input name="password" type="password" minlength="6" required>
+          </label>
+          <button class="submit-btn" type="submit">Зарегистрироваться</button>
+          <p class="notice">После регистрации потребуется подтвердить электронную почту.</p>
+        </form>
+
+        <p id="auth-message" class="notice"></p>
+      </div>
+    </section>
+
+    <section id="storefront" hidden>
+      <div class="intro">
+        <div class="eyebrow">ОНЛАЙН-КАТАЛОГ</div>
+        <h1><em>Каталог</em> для бистро «Мята»</h1>
+        <p id="welcome-text">Выберите товары для заказа.</p>
+      </div>
+
+      <section class="account-card">
+        <div>
+          <div class="eyebrow">ВАШ АККАУНТ</div>
+          <h2 id="profile-name"></h2>
+          <p id="profile-organization"></p>
+          <p id="profile-phone"></p>
+        </div>
+      </section>
+
+      <section class="catalog-section">
+        <div class="catalog-head">
+          <div>
+            <h2>Каталог товаров</h2>
+            <p id="catalog-count">Загрузка каталога…</p>
+          </div>
+          <label class="category-filter-wrap"><span>Категория</span><select id="category-filter" class="category-filter"><option value="">Все категории</option></select></label>
+          <label class="search">
+            <span>⌕</span>
+            <input id="search" type="search" placeholder="Найти товар">
+          </label>
+        </div>
+        <div id="catalog" class="catalog"></div>
+      </section>
+
+      <section class="history-section">
+        <h2>История заказов</h2>
+        <div id="order-history"></div>
+      </section>
+    </section>
+
+  </main>
+
+  <button class="cart-fab" id="open-cart" hidden>
+    <span>Корзина</span>
+    <b id="cart-count">0</b>
+    <strong id="cart-sum">0 ₽</strong>
+  </button>
+
+  <dialog id="cart-dialog">
+    <div class="dialog-head">
+      <div>
+
+<div class="eyebrow">ВАША ЗАЯВКА</div>
+        <h2>Корзина</h2>
+      </div>
+      <button class="icon-btn" id="close-cart" aria-label="Закрыть">×</button>
+    </div>
+    <div id="cart-lines"></div>
+    <div class="cart-total">
+      <span>Итого</span>
+      <b id="dialog-sum">0 ₽</b>
+    </div>
+    <form id="checkout-form">
+      <h3>Комментарий к заказу</h3>
+      <label>Пожелания
+        <textarea name="comment" rows="2" placeholder="Удобное время, пожелания и другое"></textarea>
+      </label>
+      <button class="submit-btn" type="submit">Создать тестовый заказ</button>
+      <p class="notice">Тестовый заказ появится только в этой вкладке.</p>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="common.js?v=4"></script>
+  <script src="showroom.js?v=4"></script>
+  <script src="client.js?v=4"></script>
+</body>
+</html>
+
+

@@ -3,19 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f5f7f6">
+  <meta name="theme-color" content="#100e15">
   <title>Undina CRM</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="crm.css">
+<link rel="stylesheet" href="noir.css?v=4">
 </head>
 <body>
   <section class="auth-screen" id="authScreen">
-    <div class="auth-brand"><span class="brand-mark">U</span><span><b>UNDINA</b><small>CRM · SALES WORKSPACE</small></span></div>
+    <div class="auth-brand"><span class="brand-mark">U</span><span><b>UNDINA</b><small>УПРАВЛЕНИЕ ПРОДАЖАМИ</small></span></div>
     <div class="auth-card">
       <div class="eyebrow">РАБОЧЕЕ ПРОСТРАНСТВО</div>
       <h1>Вход в Undina</h1>
-      <p>Войдите под своей рабочей учётной записью. Данные загружаются из базы компании.</p>
+      <p>Заказы, клиенты и аналитика продаж.</p>
       <form id="loginForm">
         <label>Электронная почта<input type="email" name="email" autocomplete="username" required placeholder="name@example.com"></label>
         <label>Пароль<input type="password" name="password" autocomplete="current-password" required placeholder="Ваш пароль"></label>
@@ -28,7 +29,7 @@
 
   <div class="app-shell" id="appShell" hidden>
     <aside class="sidebar" id="sidebar">
-      <a class="brand" href="crm.html"><span class="brand-mark">U</span><span><b>UNDINA</b><small>CRM WORKSPACE</small></span></a>
+      <a class="brand" href="crm.html"><span class="brand-mark">U</span><span><b>UNDINA</b><small>ОТДЕЛ ПРОДАЖ</small></span></a>
       <div class="side-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
       <nav class="nav">
         <button class="nav-item active" data-view="overview"><span>⌂</span> Обзор</button>
@@ -36,10 +37,10 @@
         <button class="nav-item" data-view="orders"><span>▤</span> Заказы <i id="orderNavCount">0</i></button>
         <button class="nav-item" data-view="tasks"><span>✓</span> Задачи</button>
         <button class="nav-item" data-view="products"><span>◇</span> Товары</button>
-        <button class="nav-item" data-view="ai"><span>✳</span> Ундина AI</button>
+        <button class="nav-item" data-view="ai"><span>✳</span> На сегодня</button>
       </nav>
       <div class="sidebar-bottom">
-        <div class="connection"><span class="live-dot"></span><span><b>База подключена</b><small>Supabase · live data</small></span></div>
+        <div class="connection"><span class="live-dot"></span><span><b>База подключена</b><small>Рабочий режим</small></span></div>
         <a class="client-link" id="clientLink" href="client.html">Клиентский кабинет ↗</a>
         <div class="user-mini"><div class="avatar" id="userAvatar">U</div><div><b id="userName">Сотрудник</b><small id="userRole">Отдел продаж</small></div></div>
         <button class="logout-btn" id="logoutButton">Выйти из аккаунта</button>
@@ -55,9 +56,9 @@
 
       <div class="content">
         <section class="view active" id="view-overview">
-          <div class="page-heading"><div><div class="eyebrow">ОТДЕЛ ПРОДАЖ</div><h1>Добро пожаловать</h1><p id="welcomeLine">Рабочие показатели вашей компании.</p></div><button class="btn primary" data-open="orderDialog">＋ Новый заказ</button></div>
+          <div class="page-heading"><div><div class="eyebrow">ОТДЕЛ ПРОДАЖ</div><h1>Обзор продаж</h1><p id="welcomeLine">Рабочие показатели вашей компании.</p></div><button class="btn primary" data-open="orderDialog">＋ Новый заказ</button></div>
           <div class="stats-grid">
-            <article class="stat-card"><span>Оборот за месяц</span><strong id="statRevenue">—</strong><small>По заказам из базы</small></article>
+            <article class="stat-card"><span>Заказы за месяц</span><strong id="statRevenue">—</strong><small>Сумма без отмен</small></article>
             <article class="stat-card"><span>Заказы</span><strong id="statOrders">—</strong><small id="statNewOrders">Новых: —</small></article>
             <article class="stat-card"><span>Клиенты</span><strong id="statClients">—</strong><small>Все организации</small></article>
             <article class="stat-card"><span>Средний чек</span><strong id="statAverage">—</strong><small>За текущий месяц</small></article>
@@ -88,10 +89,7 @@
           <div class="panel"><div class="toolbar"><input id="productSearch" type="search" placeholder="Найти товар"><span class="result-count" id="productCount">0 товаров</span></div><div class="table-wrap"><table><thead><tr><th>Наименование</th><th>Цена</th><th>Единица</th><th>Статус</th></tr></thead><tbody id="productsTable"></tbody></table></div></div>
         </section>
 
-        <section class="view" id="view-ai">
-          <div class="page-heading"><div><div class="eyebrow">ИНТЕЛЛЕКТУАЛЬНЫЙ ПОМОЩНИК</div><h1>Ундина AI</h1><p>Помощник по продажам и клиентской активности.</p></div></div>
-          <div class="panel ai-placeholder"><div class="ai-icon">✳</div><h2>Подключение AI ещё не настроено</h2><p>В этой версии CRM нет фальшивых ответов и выдуманной аналитики. После подключения модели помощник сможет анализировать реальные заказы, находить клиентов без повторных покупок и готовить рекомендации.</p><span class="status-pill pending">Ожидает подключения модели</span></div>
-        </section>
+        <section class="view" id="view-ai"><div class="page-heading"><div><div class="eyebrow">ОТДЕЛ ПРОДАЖ</div><h1>На сегодня</h1><p>Заявки и клиенты, которым стоит уделить внимание.</p></div></div><div class="insights" id="focusU"></div></section>
       </div>
     </main>
   </div>
@@ -134,9 +132,10 @@
   </dialog>
 
   <div class="toast" id="toast" role="status"></div>
+  <script src="common.js?v=4"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
-  <script src="crm.js?v=20261226-1"></script>
-  <script src="sales-analytics.js?v=580dea9"></script>
-</body>
+  <script src="crm.js?v=4"></script>
+  <script src="sales-analytics.js?v=4"></script>
+<script src="cockpit.js?v=4"></script></body>
 </html>

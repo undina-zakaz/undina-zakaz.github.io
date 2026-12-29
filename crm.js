@@ -1,6 +1,6 @@
 const supabaseClient=window.supabase.createClient(window.UNDINA_SUPABASE_URL,window.UNDINA_SUPABASE_KEY);
 const $=id=>document.getElementById(id);
-const money=n=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:0}).format(Number(n)||0);
+const money=n=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',minimumFractionDigits:0,maximumFractionDigits:2}).format(Number(n)||0);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dateFmt=v=>v?new Intl.DateTimeFormat('ru-RU',{day:'2-digit',month:'short',year:'numeric'}).format(new Date(v)):'—';
 const statusClass=s=>s==='Новый'?'new':s==='В работе'?'work':s==='Выполнен'||s==='Собран'?'done':s==='Отменён'?'cancel':'';
@@ -21,7 +21,7 @@ async function boot(user){
  $('userName').textContent=name;$('userRole').textContent=({owner:'Владелец',manager:'Торговый представитель',sales:'Торговый представитель'})[ctx.employee.role]||'Сотрудник';
  $('userAvatar').textContent=$('topAvatar').textContent=(name.trim()[0]||'U').toUpperCase();
  $('today').textContent=new Intl.DateTimeFormat('ru-RU',{weekday:'short',day:'numeric',month:'long'}).format(new Date());
- $('clientLink').href='client.html?store='+encodeURIComponent(ctx.store.slug);
+ $('clientLink').href=document.body.classList.contains('showroom')?'shop-demo.html?store=example':'client.html?store='+encodeURIComponent(ctx.store.slug);
  try{await loadData()}catch(err){showAuth('Не удалось загрузить данные CRM: '+err.message)}
 }
 async function loadData(){
@@ -46,7 +46,7 @@ function renderStats(){
  $('statRevenue').textContent=money(revenue);$('statOrders').textContent=orders.length;$('statNewOrders').textContent='Новых: '+orders.filter(o=>o.status==='Новый').length;
  $('statClients').textContent=mergedCustomers().length;$('statAverage').textContent=money(month.length?revenue/month.length:0);
 }
-function renderRecentOrders(){const rows=orders.slice(0,6);$('recentOrders').innerHTML=rows.length?rows.map(o=>'<tr><td><b>#'+esc(o.id.slice(0,8).toUpperCase())+'</b></td><td>'+esc(o.customer_name||customerName(o.crm_customer_id,o.customer_id))+'</td><td>'+dateFmt(o.created_at)+'</td><td><b>'+money(o.total)+'</b></td><td><span class="status-pill '+statusClass(o.status)+'">'+esc(o.status)+'</span></td></tr>').join(''):'<tr><td colspan="5" class="muted">В базе пока нет заказов.</td></tr>';
+function renderRecentOrders(){const rows=orders.slice(0,6);$('recentOrders').innerHTML=rows.length?rows.map(o=>'<tr><td><button class="orderRef" data-read="'+esc(o.id)+'">#'+esc(o.id.slice(0,8).toUpperCase())+'</button></td><td>'+esc((o.crm_customer_id||o.customer_id?customerName(o.crm_customer_id,o.customer_id):o.customer_name))+'</td><td>'+dateFmt(o.created_at)+'</td><td><b>'+money(o.total)+'</b></td><td><span class="status-pill '+statusClass(o.status)+'">'+esc(o.status)+'</span></td></tr>').join(''):'<tr><td colspan="5" class="muted">В базе пока нет заказов.</td></tr>';
  const upcoming=tasks.filter(t=>t.status==='open').slice(0,5);$('taskPreview').innerHTML=upcoming.length?upcoming.map(t=>'<div class="task-item"><span class="task-dot"></span><div><b>'+esc(t.title)+'</b><small>'+dateFmt(t.due_at)+' · '+esc(t.priority==='high'?'Высокий приоритет':'Задача')+'</small></div></div>').join(''):'<p class="muted">Активных задач нет.</p>'}
 function renderClients(){
  const q=($('clientSearch')?.value||'').toLowerCase();const list=mergedCustomers().filter(c=>[c.organization_name,c.contact_name,c.full_name,c.phone,c.inn].join(' ').toLowerCase().includes(q));
@@ -55,15 +55,15 @@ function renderClients(){
 }
 function renderOrders(){
  const q=($('orderSearch')?.value||'').toLowerCase(),f=$('orderStatusFilter')?.value||'';
- const list=orders.filter(o=>(!f||o.status===f)&&[o.id,o.customer_name,o.customer_phone,o.source].join(' ').toLowerCase().includes(q));
+ const list=orders.filter(o=>(!f||o.status===f)&&[o.id,o.customer_name,customerName(o.crm_customer_id,o.customer_id),o.customer_phone,o.source].join(' ').toLowerCase().includes(q));
  $('orderCount').textContent=list.length+' заказов';
- $('ordersTable').innerHTML=list.length?list.map(o=>'<tr><td><b>#'+esc(o.id.slice(0,8).toUpperCase())+'</b></td><td><b>'+esc(o.customer_name||customerName(o.crm_customer_id,o.customer_id))+'</b><br><small class="muted">'+esc(o.customer_phone||customerPhone(o.crm_customer_id,o.customer_id))+'</small></td><td>'+dateFmt(o.created_at)+'</td><td>'+esc(o.source||'—')+'</td><td><b>'+money(o.total)+'</b></td><td><select class="status-select" data-order-status="'+o.id+'">'+['Новый','В работе','Собран','Выполнен','Отменён'].map(s=>'<option '+(o.status===s?'selected':'')+'>'+s+'</option>').join('')+'</select></td></tr>').join(''):'<tr><td colspan="6" class="muted">Заказов по этому фильтру нет.</td></tr>';
+ $('ordersTable').innerHTML=list.length?list.map(o=>'<tr><td><button class="orderRef" data-read="'+esc(o.id)+'">#'+esc(o.id.slice(0,8).toUpperCase())+'</button></td><td><b>'+esc((o.crm_customer_id||o.customer_id?customerName(o.crm_customer_id,o.customer_id):o.customer_name))+'</b><br><small class="muted">'+esc(o.customer_phone||customerPhone(o.crm_customer_id,o.customer_id))+'</small></td><td>'+dateFmt(o.created_at)+'</td><td>'+esc(o.source||'—')+'</td><td><b>'+money(o.total)+'</b></td><td><select class="status-select" data-order-status="'+o.id+'">'+['Новый','В работе','Собран','Выполнен','Отменён'].map(s=>'<option '+(o.status===s?'selected':'')+'>'+s+'</option>').join('')+'</select></td></tr>').join(''):'<tr><td colspan="6" class="muted">Заказов по этому фильтру нет.</td></tr>';
 }
 function renderTasks(){
  const f=$('taskFilter')?.value||'';const list=tasks.filter(t=>!f||t.status===f);
  $('tasksTable').innerHTML=list.length?list.map(t=>'<div class="task-card"><input type="checkbox" data-task-done="'+t.id+'" '+(t.status==='done'?'checked':'')+'><div class="task-copy"><b>'+esc(t.title)+'</b><small>'+esc(t.description||'Без комментария')+' · '+dateFmt(t.due_at)+'</small></div><span class="status-pill '+(t.priority==='high'?'new':'')+'">'+(t.priority==='high'?'Высокий':'Обычный')+'</span></div>').join(''):'<p class="muted">Задач пока нет.</p>';
 }
-function renderProducts(){const q=($('productSearch')?.value||'').toLowerCase();const list=products.filter(p=>p.name.toLowerCase().includes(q));$('productCount').textContent=list.length+' товаров';$('productsTable').innerHTML=list.map(p=>'<tr><td><b>'+esc(p.name)+'</b></td><td>'+money(p.price)+'</td><td>'+esc(p.unit||'шт.')+'</td><td><span class="status-pill done">Активен</span></td></tr>').join('')||'<tr><td colspan="4" class="muted">Активных товаров нет.</td></tr>'}
+function renderProducts(){const q=($('productSearch')?.value||'').toLowerCase();const list=products.filter(p=>p.name.toLowerCase().includes(q));$('productCount').textContent=list.length+' товаров';$('productsTable').innerHTML=list.map(p=>'<tr><td>'+meatPhoto(p.name)+'<b>'+esc(p.name)+'</b></td><td>'+money(p.price)+'</td><td>'+esc(p.unit||'шт.')+'</td><td><span class="status-pill done">Активен</span></td></tr>').join('')||'<tr><td colspan="4" class="muted">Активных товаров нет.</td></tr>'}
 function fillSelects(){
  const opts=customers.map(c=>'<option value="'+c.id+'">'+esc(c.organization_name)+(c.contact_name?' · '+esc(c.contact_name):'')+'</option>').join('');
  $('orderCustomer').innerHTML='<option value="">Выберите клиента</option>'+opts;
@@ -72,7 +72,7 @@ function fillSelects(){
 }
 function openDialog(id){const d=$(id);if(d)d.showModal()}
 function closeDialog(el){const d=el.closest('dialog');if(d)d.close()}
-function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+v));document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.view===v));const names={overview:'Обзор',clients:'Клиенты',orders:'Заказы',tasks:'Задачи',products:'Товары',ai:'Ундина AI'};$('crumbName').textContent=names[v]||'Обзор';$('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'})}
+function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+v));document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.view===v));const names={overview:'Обзор',clients:'Клиенты',orders:'Заказы',tasks:'Задачи',products:'Товары',ai:'На сегодня'};$('crumbName').textContent=names[v]||'Обзор';$('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
 document.querySelectorAll('[data-view-link]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.viewLink)));
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openDialog(b.dataset.open)));
@@ -89,6 +89,6 @@ $('orderLines').addEventListener('click',e=>{const b=e.target.closest('[data-rem
 $('orderForm').addEventListener('submit',async e=>{e.preventDefault();if(!orderDraft.length||!$('orderCustomer').value){toast('Выберите клиента и добавьте товары');return}const items=orderDraft.map(x=>({product_id:x.id,quantity:x.quantity}));const {error}=await supabaseClient.rpc('crm_create_order',{p_customer_id:$('orderCustomer').value,p_items:items,p_comment:$('orderComment').value});if(error){toast('Не удалось создать заказ: '+error.message);return}e.target.reset();orderDraft=[];renderDraft();$('orderDialog').close();await loadData();toast('Заказ создан и добавлен в общую очередь')});
 $('taskForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);const due=String(f.get('due_at')||'');const payload={store_id:context.store.id,title:String(f.get('title')).trim(),customer_id:String(f.get('customer_id')||'')||null,due_at:due?new Date(due).toISOString():null,priority:String(f.get('priority')||'normal'),description:String(f.get('description')||''),created_by:session.user.id,assigned_to:session.user.id};const {error}=await supabaseClient.from('crm_tasks').insert(payload);if(error){toast('Не удалось сохранить задачу: '+error.message);return}e.target.reset();$('taskDialog').close();await loadData();toast('Задача сохранена')});
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('loginButton');b.disabled=true;b.textContent='Входим…';const f=new FormData(e.target);const {data,error}=await supabaseClient.auth.signInWithPassword({email:String(f.get('email')).trim(),password:String(f.get('password'))});b.disabled=false;b.textContent='Войти в CRM';if(error){$('authMessage').textContent=error.message;return}try{await boot(data.user)}catch(err){showAuth(err.message)}});
-$('logoutButton').addEventListener('click',async()=>{await supabaseClient.auth.signOut();session=null;context=null;showAuth('Вы вышли из CRM')});
+$('logoutButton').addEventListener('click',async()=>{if(document.body.classList.contains('showroom')){sessionStorage.removeItem('undina.showcase.v1');location.href='demo.html';return}await supabaseClient.auth.signOut();session=null;context=null;showAuth('Вы вышли из CRM')});
 supabaseClient.auth.getSession().then(async({data,error})=>{if(error){showAuth(error.message);return}if(data.session){try{await boot(data.session.user)}catch(e){showAuth(e.message)}}else showAuth('')});
 supabaseClient.auth.onAuthStateChange((event,newSession)=>{if(event==='SIGNED_OUT'){session=null;context=null;showAuth('Вы вышли из CRM')}});

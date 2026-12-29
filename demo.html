@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ru">
+<head><meta name="robots" content="noindex,nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#100e15">
+  <title>Ундина · Обзор системы</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="crm.css">
+<link rel="stylesheet" href="noir.css?v=4">
+</head>
+<body class="showroom">
+  <section class="auth-screen" id="authScreen" hidden>
+    <div class="auth-brand"><span class="brand-mark">U</span><span><b>UNDINA</b><small>УПРАВЛЕНИЕ ПРОДАЖАМИ</small></span></div>
+    <div class="auth-card">
+      <div class="eyebrow">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+      <h1>Вход в Undina</h1>
+      <p>Заказы, клиенты и аналитика продаж.</p>
+      <form id="loginForm">
+        <label>Электронная почта<input type="email" name="email" autocomplete="username" required placeholder="name@example.com"></label>
+        <label>Пароль<input type="password" name="password" autocomplete="current-password" required placeholder="Ваш пароль"></label>
+        <button class="btn primary full" id="loginButton" type="submit">Войти в CRM</button>
+      </form>
+      <div class="auth-message" id="authMessage"></div>
+    </div>
+    <div class="auth-foot">Защищённый доступ · Undina</div>
+  </section>
+
+  <div class="app-shell" id="appShell" hidden>
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="demo.html"><span class="brand-mark">U</span><span><b>UNDINA</b><small>ОТДЕЛ ПРОДАЖ</small></span></a>
+      <div class="side-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+      <nav class="nav">
+        <button class="nav-item active" data-view="overview"><span>⌂</span> Обзор</button>
+        <button class="nav-item" data-view="clients"><span>♙</span> Клиенты <i id="clientNavCount">0</i></button>
+        <button class="nav-item" data-view="orders"><span>▤</span> Заказы <i id="orderNavCount">0</i></button>
+        <button class="nav-item" data-view="tasks"><span>✓</span> Задачи</button>
+        <button class="nav-item" data-view="products"><span>◇</span> Товары</button>
+        <button class="nav-item" data-view="ai"><span>✳</span> На сегодня</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="connection"><span class="live-dot"></span><span><b>Тестовые данные</b><small>Только в этой вкладке</small></span></div>
+        <a class="client-link" id="clientLink" href="client.html">Каталог клиента ↗</a>
+        <div class="user-mini"><div class="avatar" id="userAvatar">U</div><div><b id="userName">Сотрудник</b><small id="userRole">Отдел продаж</small></div></div>
+        <button class="logout-btn" id="logoutButton">Сбросить показ</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="mobile-brand"><button class="mobile-menu" id="mobileMenu">☰</button><span>UNDINA</span></div>
+        <div class="breadcrumbs">Рабочее пространство <span>/</span> <b id="crumbName">Обзор</b></div>
+        <div class="demoBar"><b>Демо</b><a href="shop-demo.html?store=example">Каталог клиента ↗</a></div><div class="top-actions"><span class="today" id="today"></span><div class="avatar small" id="topAvatar">U</div></div>
+      </header>
+
+      <div class="content">
+        <section class="view active" id="view-overview">
+          <div class="page-heading"><div><div class="eyebrow">ОТДЕЛ ПРОДАЖ</div><h1>Обзор продаж</h1><p id="welcomeLine">Рабочие показатели вашей компании.</p></div><button class="btn primary" data-open="orderDialog">＋ Новый заказ</button></div>
+          <div class="stats-grid">
+            <article class="stat-card"><span>Заказы за месяц</span><strong id="statRevenue">—</strong><small>Сумма без отмен</small></article>
+            <article class="stat-card"><span>Заказы</span><strong id="statOrders">—</strong><small id="statNewOrders">Новых: —</small></article>
+            <article class="stat-card"><span>Клиенты</span><strong id="statClients">—</strong><small>Все организации</small></article>
+            <article class="stat-card"><span>Средний чек</span><strong id="statAverage">—</strong><small>За текущий месяц</small></article>
+          </div>
+          <div class="dashboard-grid">
+            <article class="panel"><div class="panel-head"><div><h2>Последние заказы</h2><p>Актуальные заявки из общей очереди</p></div><button class="link-btn" data-view-link="orders">Все заказы →</button></div><div class="table-wrap"><table><thead><tr><th>Заказ</th><th>Клиент</th><th>Дата</th><th>Сумма</th><th>Статус</th></tr></thead><tbody id="recentOrders"></tbody></table></div></article>
+            <article class="panel"><div class="panel-head"><div><h2>Ближайшие задачи</h2><p>Что требует внимания</p></div><button class="link-btn" data-view-link="tasks">Все задачи →</button></div><div id="taskPreview" class="task-list"></div></article>
+          </div>
+        </section>
+
+        <section class="view" id="view-clients">
+          <div class="page-heading"><div><div class="eyebrow">КЛИЕНТСКАЯ БАЗА</div><h1>Клиенты</h1><p>Единая база организаций. Изменения сохраняются в CRM.</p></div><button class="btn primary" data-open="clientDialog">＋ Добавить клиента</button></div>
+          <div class="panel"><div class="toolbar"><input id="clientSearch" type="search" placeholder="Поиск по организации, контакту или телефону"><span class="result-count" id="clientCount">0 клиентов</span></div><div class="table-wrap"><table><thead><tr><th>Организация</th><th>Контакт</th><th>Телефон</th><th>Тип записи</th><th>Добавлен</th><th></th></tr></thead><tbody id="clientsTable"></tbody></table></div></div>
+        </section>
+
+        <section class="view" id="view-orders">
+          <div class="page-heading"><div><div class="eyebrow">ОБЩАЯ ОЧЕРЕДЬ</div><h1>Заказы</h1><p>Заявки из клиентского кабинета и CRM в одном списке.</p></div><button class="btn primary" data-open="orderDialog">＋ Новый заказ</button></div>
+          <div class="panel"><div class="toolbar"><input id="orderSearch" type="search" placeholder="Поиск по номеру, клиенту или телефону"><select id="orderStatusFilter"><option value="">Все статусы</option><option>Новый</option><option>В работе</option><option>Собран</option><option>Выполнен</option><option>Отменён</option></select><span class="result-count" id="orderCount">0 заказов</span></div><div class="table-wrap"><table><thead><tr><th>Номер</th><th>Клиент</th><th>Дата</th><th>Источник</th><th>Сумма</th><th>Статус</th></tr></thead><tbody id="ordersTable"></tbody></table></div></div>
+        </section>
+
+        <section class="view" id="view-tasks">
+          <div class="page-heading"><div><div class="eyebrow">ПЛАНИРОВАНИЕ</div><h1>Задачи</h1><p>Задачи и напоминания сотрудников.</p></div><button class="btn primary" data-open="taskDialog">＋ Новая задача</button></div>
+          <div class="panel"><div class="toolbar"><select id="taskFilter"><option value="">Все задачи</option><option value="open">Активные</option><option value="done">Выполненные</option></select></div><div id="tasksTable" class="task-board"></div></div>
+        </section>
+
+        <section class="view" id="view-products">
+          <div class="page-heading"><div><div class="eyebrow">АССОРТИМЕНТ</div><h1>Товары</h1><p>Демонстрационные цены за килограмм.</p></div></div>
+          <div class="panel"><div class="toolbar"><input id="productSearch" type="search" placeholder="Найти товар"><span class="result-count" id="productCount">0 товаров</span></div><div class="table-wrap"><table><thead><tr><th>Наименование</th><th>Цена</th><th>Единица</th><th>Статус</th></tr></thead><tbody id="productsTable"></tbody></table></div></div>
+        </section>
+
+        <section class="view" id="view-ai"><div class="page-heading"><div><div class="eyebrow">ОТДЕЛ ПРОДАЖ</div><h1>На сегодня</h1><p>Заявки и клиенты, которым стоит уделить внимание.</p></div></div><div class="insights" id="focusU"></div></section>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="modal" id="clientDialog">
+    <form id="clientForm" method="dialog">
+      <div class="modal-head"><div><div class="eyebrow">НОВАЯ ЗАПИСЬ</div><h2>Добавить клиента</h2></div><button class="icon-close" type="button" data-close>×</button></div>
+      <label>Название организации<input name="organization_name" required placeholder="ООО или название заведения"></label>
+      <label>Контактное лицо<input name="contact_name" placeholder="Имя и фамилия"></label>
+      <label>Телефон<input name="phone" type="tel" placeholder="+7 900 000-00-00"></label>
+      <label>ИНН<input name="inn" inputmode="numeric" placeholder="Необязательно"></label>
+      <label>Комментарий<textarea name="notes" rows="3" placeholder="Особенности работы, договорённости"></textarea></label>
+      <div class="modal-actions"><button class="btn secondary" type="button" data-close>Отмена</button><button class="btn primary" type="submit">Сохранить клиента</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="orderDialog">
+    <form id="orderForm" method="dialog">
+      <div class="modal-head"><div><div class="eyebrow">НОВАЯ ЗАЯВКА</div><h2>Создать заказ</h2></div><button class="icon-close" type="button" data-close>×</button></div>
+      <label>Клиент<select id="orderCustomer" required><option value="">Выберите клиента</option></select></label>
+      <div class="form-row"><label>Товар<select id="orderProduct"><option value="">Выберите товар</option></select></label><label class="qty-field">Количество<input id="orderQuantity" type="number" min="0.01" step="0.01" value="1"></label></div>
+      <button class="btn secondary add-line" type="button" id="addOrderLine">Добавить товар в заказ</button>
+      <div id="orderLines" class="order-lines"><p class="muted">Товары пока не добавлены.</p></div>
+      <label>Комментарий<textarea id="orderComment" rows="2" placeholder="Комментарий к заказу"></textarea></label>
+      <div class="modal-total"><span>Итого</span><b id="orderTotal">0 ₽</b></div>
+      <div class="modal-actions"><button class="btn secondary" type="button" data-close>Отмена</button><button class="btn primary" type="submit">Создать заказ</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="taskDialog">
+    <form id="taskForm" method="dialog">
+      <div class="modal-head"><div><div class="eyebrow">ПЛАНИРОВАНИЕ</div><h2>Новая задача</h2></div><button class="icon-close" type="button" data-close>×</button></div>
+      <label>Название задачи<input name="title" required placeholder="Например, позвонить клиенту"></label>
+      <label>Клиент<select name="customer_id" id="taskCustomer"><option value="">Без привязки к клиенту</option></select></label>
+      <label>Срок<input name="due_at" type="datetime-local"></label>
+      <label>Приоритет<select name="priority"><option value="normal">Обычный</option><option value="high">Высокий</option><option value="low">Низкий</option></select></label>
+      <label>Комментарий<textarea name="description" rows="2"></textarea></label>
+      <div class="modal-actions"><button class="btn secondary" type="button" data-close>Отмена</button><button class="btn primary" type="submit">Сохранить задачу</button></div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="common.js?v=4"></script>
+  <script src="showroom.js?v=4"></script>
+  <script src="crm.js?v=4"></script>
+  <script src="sales-analytics.js?v=4"></script>
+<script src="cockpit.js?v=4"></script></body>
+</html>

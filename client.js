@@ -17,7 +17,7 @@ const safe = s => String(s ?? '').replace(/[&<>"']/g, c => ({
   "'": '&#39;'
 }[c]));
 
-const storeSlug = new URLSearchParams(location.search).get('store');
+const storeSlug = new URLSearchParams(location.search).get('store') || (document.body.classList.contains('showroom')?'example':null);
 
 let store = null;
 let products = [];
@@ -176,7 +176,7 @@ function renderCatalog() {
 
 ? list.map(p => `
       <article class="product">
-        <div class="product-icon">📦  </div>
+        ${meatPhoto(p.name)||'<div class="product-icon">У</div>'}
         <h3>${safe(p.name)}</h3>
         <div class="unit">${safe(p.category_name || 'Без категории')} · цена за ${safe(p.unit || 'шт.')}</div>
         <div class="product-bottom">
@@ -435,7 +435,11 @@ $('checkout-form').onsubmit = async e => {
     $('cart-dialog').close();
     e.target.reset();
 
-    toast('Заказ отправлен! Номер: ' + String(data).slice(0, 8));
+    if(document.body.classList.contains('showroom')){
+      $('welcome-text').innerHTML='<a class="demoLink" href="demo.html#orders">Заказ создан · Открыть в CRM →</a>'
+      window.scrollTo(0,0)
+      toast('Тестовый заказ создан')
+    }else toast('Заказ отправлен! Номер: ' + String(data).slice(0, 8));
 
     await loadHistory();
   } catch (err) {
@@ -443,7 +447,7 @@ $('checkout-form').onsubmit = async e => {
     toast('Не удалось отправить заказ: ' + err.message);
   } finally {
     button.disabled = false;
-    button.textContent = 'Отправить заказ';
+    button.textContent = document.body.classList.contains('showroom')?'Создать тестовый заказ':'Отправить заказ';
   }
 };
 
@@ -544,6 +548,7 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
 });
 
 start();
+
 
 
 

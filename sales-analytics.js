@@ -110,7 +110,7 @@ function group(list,k){
 let all,categories,items
 function row(g){
  const i=groups.indexOf(g),share=all.sales?100*g.sales/all.sales:0
- return '<div class="arow" draggable="true" data-i="'+i+'"><button data-a="detail:'+i+'">'+esc(g.name)+'<small>'+g.count+' зак. · '+(g.unit?n(g.qty)+' '+esc(g.unit)+' · ':'')+n(Math.round(share*10)/10)+'%</small><i style="background:'+palette[i%6]+';width:'+Math.min(100,share)+'%"></i></button><b>'+rub(g.sales)+'</b>'+btn('add:'+i,selected.includes(g.key)?'✓':'+')+'</div>'
+ return '<div class="arow" draggable="true" data-i="'+i+'"><button data-a="detail:'+i+'">'+meatPhoto(g.now[0].name)+esc(g.name)+'<small>'+g.count+' зак. · '+(g.unit?n(g.qty)+' '+esc(g.unit)+' · ':'')+n(Math.round(share*10)/10)+'%</small><i style="background:'+palette[i%6]+';width:'+Math.min(100,share)+'%"></i></button><b>'+rub(g.sales)+'</b>'+btn('add:'+i,selected.includes(g.key)?'✓':'+')+'</div>'
 }
 function render(){
  all=aggregate('','',rows)
@@ -118,7 +118,18 @@ function render(){
  selected=selected.filter(k=>groups.some(g=>g.key===k))
  if(!selected.length)selected=categories.slice(0,2).map(g=>g.key)
  const booked=done?'Выручка':'Сумма заказов'
- const kpi=(title,v,p)=>'<article><small>'+title+'</small><strong>'+rub(v)+'</strong><small>'+delta(v,p)+'</small></article>'
+ function spark(k){
+ const a=dates.slice(days).map(d=>{
+ const list=all.now.filter(x=>x.d===d)
+ return k==='avg'?value(list,'sales')/(value(list,'count')||1):value(list,k)
+ })
+ if(a.some(x=>x==null)||!a.some(Boolean))return ''
+ const lo=Math.min(...a),hi=Math.max(...a),color=k==='sales'||k==='avg'?'#ff92b2':'#bc9ffc'
+ const pts=a.map((v,i)=>[i*240/(days-1),31-27*(v-lo)/(hi-lo||1)])
+ const line=pts.slice(1).reduce((path,[x,y],i)=>{const [px,py]=pts[i],m=(px+x)/2;return path+' C'+m+' '+py+' '+m+' '+y+' '+x+' '+y},'M0 '+pts[0][1])
+ return '<svg class="spark" viewBox="0 0 240 38" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sp'+k+'" x2="0" y2="1"><stop stop-color="'+color+'" stop-opacity=".28"/><stop offset="1" stop-color="'+color+'" stop-opacity="0"/></linearGradient></defs><path d="'+line+' L240 38H0Z" fill="url(#sp'+k+')"/><path d="'+line+'" fill="none" stroke="'+color+'" stroke-width="1.7" vector-effect="non-scaling-stroke"/></svg>'
+ }
+ const kpi=(title,v,p)=>'<article><small>'+title+'</small><strong>'+rub(v)+'</strong><small>'+delta(v,p)+'</small>'+spark(title===booked?'sales':title==='Средний чек'?'avg':'profit')+'</article>'
  const average=a=>value(a,'sales')/(value(a,'count')||1)
  let angle=0
  const segments=categories.map((g,i)=>{let a=angle;angle+=360*g.sales/(all.sales||1);return palette[i%6]+' '+a+'deg '+angle+'deg'}).join(',')
@@ -126,10 +137,10 @@ function render(){
  const max=Math.max(...weekly)
  root.innerHTML=`<div class="tag">УНДИНА / ПРОДАЖИ</div><div class="flexa"><h1 style="flex:1">Аналитика</h1>${btn('refresh','Обновить')}</div>
  <small>По дате заказа · Ульяновск · ${label(dates[days])} — ${label(iso(end))} · сравнение с ${label(dates[0])} — ${label(dates[days-1])}</small>
- <div class="flexa">${[7,30,90].map(d=>btn('days:'+d,d+' дн.',days===d)).join('')}${btn('all','Без отмен',!done)}${btn('done','Выполненные',done)}${owner?btn('cost','Закупочные цены'):''}</div>
- <div class="kpis">${kpi(booked,all.sales,value(all.prev,'sales'))}<article><small>Заказы</small><strong>${all.count}</strong><small>${delta(all.count,value(all.prev,'count'))}</small></article>${kpi('Средний чек',average(all.now),average(all.prev))}${owner?kpi(done?'Валовая прибыль':'Ожидаемая прибыль',all.profit,value(all.prev,'profit')):kpi('Выполнено на',value(all.now.filter(x=>x.status==='Выполнен'),'sales'),value(all.prev.filter(x=>x.status==='Выполнен'),'sales'))}</div>
+ <div class="compactActions">${[7,30,90].map(d=>btn('days:'+d,d+' дн.',days===d)).join('')}${btn('all','Без отмен',!done)}${btn('done','Выполненные',done)}${owner?btn('cost','Закупочные цены'):''}</div>
+ <div class="kpis">${kpi(booked,all.sales,value(all.prev,'sales'))}<article><small>Заказы</small><strong>${all.count}</strong><small>${delta(all.count,value(all.prev,'count'))}</small>${spark('count')}</article>${kpi('Средний чек',average(all.now),average(all.prev))}${owner?kpi(done?'Валовая прибыль':'Ожидаемая прибыль',all.profit,value(all.prev,'profit')):kpi('Выполнено на',value(all.now.filter(x=>x.status==='Выполнен'),'sales'),value(all.prev.filter(x=>x.status==='Выполнен'),'sales'))}</div>
  ${owner&&all.profit==null?'<small>Для расчёта прибыли укажи закупочные цены на даты заказов. Не хватает цен по позициям: '+items.filter(g=>g.profit==null).length+'.</small>':''}
- <div class="pair"><article><h2>Категории</h2>${categories.length?'<div class="ring" style="background:conic-gradient('+segments+')"><b>'+short(all.sales)+' ₽</b></div>'+categories.map(row).join(''):empty}</article>
+ <div class="pair"><article><h2>Категории</h2>${categories.length?'<div class="split"><div class="ring" style="background:conic-gradient('+segments+')"><b>'+short(all.sales)+' ₽</b></div><div>'+categories.map(row).join('')+'</div></div>':empty}</article>
  <article><h2>По дням недели</h2><small>${max?'Лидер по сумме · '+['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][weekly.indexOf(max)]:'Нет продаж'}</small><div class="week">${weekly.map((v,i)=>'<div title="'+rub(v)+'"><small>'+short(v)+'</small><i style="height:'+120*v/(max||1)+'px"></i><small>'+['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i]+'</small></div>').join('')}</div><small>Суммы за все дни выбранного периода, ₽</small></article></div>
  <article id="uCompare"></article>
  <article><h2>Лучшие позиции</h2><div class="flexa"><input id="uSearch" placeholder="Найти товар" value="${esc(query)}"><select id="uFilter"><option value="">Все категории</option>${categories.map(g=>'<option>'+esc(g.name)+'</option>').join('')}</select><select id="uSort"><option value="sales">По сумме</option><option value="count">По заказам</option>${owner?'<option value="profit">По прибыли</option>':''}</select></div><div id="uRank"></div></article><dialog id="uInfo"></dialog>`
@@ -169,7 +180,7 @@ function compare(){
  if(metric==='qty'&&(list.some(g=>!g.unit)||unique(list.map(g=>g.unit))>1))warning='Для сравнения количества выбери одинаковые единицы измерения.'
  $('uCompare').innerHTML=`<h2>Сравнение товаров и категорий</h2><small>До четырёх позиций. Перетащи строку сюда или нажми «+».</small>
  <div class="flexa">${[['sales',done?'Выручка':'Сумма'],['qty','Количество'],['count','Заказы'],...(owner?[['profit','Прибыль']]:[])].map(([k,t])=>btn('metric:'+k,t,metric===k)).join('')}<span style="flex:1"></span>${['Линии','Столбцы','Таблица'].map(t=>btn('mode:'+t,t,mode===t)).join('')}</div>
- <div class="kpis">${list.map((g,i)=>'<article style="border-color:'+palette[i]+'">'+btn('add:'+groups.indexOf(g),'×')+' '+esc(g.name)+'<strong>'+((metric==='qty'&&!g.unit)?'—':fmt(g[metric],metric)+(metric==='qty'?' '+esc(g.unit):''))+'</strong><small>'+delta(g[metric],value(g.prev,metric))+'</small></article>').join('')}</div>
+ <div class="kpis">${list.map((g,i)=>'<article class="choice" style="--series:'+palette[i]+'">'+btn('add:'+groups.indexOf(g),'×')+meatPhoto(g.now[0].name)+esc(g.name)+'<strong>'+((metric==='qty'&&!g.unit)?'—':fmt(g[metric],metric)+(metric==='qty'?' '+esc(g.unit):''))+'</strong><small>'+delta(g[metric],value(g.prev,metric))+'</small></article>').join('')}</div>
  ${!list.length?empty:warning?'<p>'+warning+'</p>':plot(list.map(g=>({name:g.name,v:daily(g.now,metric)})),metric,mode)}`
 }
 function modal(title,body){
@@ -180,7 +191,7 @@ function modal(title,body){
 }
 function detail(g){
  const x=g.now[0],cat=g.key.startsWith('c')
- modal(g.name,`<strong>${rub(g.sales)}</strong><small>${g.count} зак. · ${delta(g.sales,value(g.prev,'sales'))} к прошлому периоду</small>
+ modal(g.name,`${meatPhoto(x.name)}<strong>${rub(g.sales)}</strong><small>${g.count} зак. · ${delta(g.sales,value(g.prev,'sales'))} к прошлому периоду</small>
  <span style="color:#ff99b6">● Выбранный период</span> <span style="color:#b6a0ff">● Предыдущий</span>
  ${plot([{name:'Сейчас',v:daily(g.now,'sales')},{name:'Ранее',v:daily(g.prev,'sales',0)}],'sales','Столбцы')}
  ${owner?'<p>Закупка · '+rub(g.profit==null?null:g.sales-g.profit)+'<br>Валовая прибыль · '+rub(g.profit)+'<br>Маржа · '+(g.profit!=null&&g.sales?n(Math.round(1000*g.profit/g.sales)/10)+'%':'—')+'</p>':''}
