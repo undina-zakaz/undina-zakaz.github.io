@@ -4,7 +4,7 @@ const key='undina.showcase.v1', day=86400000
 const today=Math.floor((Date.now()+14400000)/day)*day
 const stamp=i=>new Date(today-i*day+6*3600000).toISOString()
 const store={id:'demo',slug:'example',name:'Ундина · демонстрация'}
-const categories=['Свинина','Курица','Индейка','Утка','Фарш'].map((name,i)=>({id:'c'+i,name}))
+const categories=['Свинина','Курица','Индейка','Утка','Фарш'].map((name,i)=>({store_id:'demo',id:'c'+i,name}))
 const products=['Шея свиная','Рёбра свиные','Грудинка свиная','Филе куриной грудки','Голень куриная','Крыло куриное','Стейк из индейки','Грудка утиная','Фарш свиной'].map((name,i)=>{
  const cat=categories[[0,0,0,1,1,1,2,3,4][i]]
  return {id:'p'+i,store_id:'demo',name,unit:'кг',is_active:true,price:[445,325,355,319,189,205,490,745,297][i],category_id:cat.id,category_name:cat.name}
@@ -19,7 +19,7 @@ function save(){try{sessionStorage.setItem(key,JSON.stringify(state))}catch{}}
 const price=(p,c)=>c.id==='org0'&&p.id==='p0'?419:p.price
 function makeOrder(id,c,items,time,status,comment='',web=false){
  const order_items=items.map(x=>{
- const p=products.find(o=>o.id===x.product_id),v=price(p,c)
+ const p=products.find(o=>o.id===x.product_id),v=web?price(p,c):p.price
  return {...x,order_id:id,product_name:p.name,price:v,subtotal:Math.round(v*x.quantity*100)/100}
  })
  return {id,created_at:time,store_id:store.id,crm_customer_id:c.id,customer_id:web?'buyer':null,customer_name:c.organization_name,customer_phone:c.phone,status,comment,source:web?'Кабинет':'CRM',total:order_items.reduce((s,x)=>s+x.subtotal,0),order_items}

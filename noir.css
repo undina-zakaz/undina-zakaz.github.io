@@ -88,3 +88,40 @@ body .toast{background:#582f49;color:#fff4fb;max-width:90vw}
 @media(max-width:1290px){#view-analytics .split{grid-template-columns:1fr}#view-analytics.view .ring{width:125px;margin:4px auto}#view-analytics.view .pair{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){body #auth-screen{display:block;margin:0 auto}body .topbar .demoBar{margin:0 0 0 auto;gap:7px}body .topbar .demoBar a{font-size:12px;padding:9px}body .topbar:has(.demoBar) .top-actions{display:none}body .auth-brand{top:25px}body .product{padding:10px}body .product h3{font-size:14px}body .product .price{font-size:17px}body .product button{width:100%}body .site-header{padding:12px 14px;gap:5px}body .site-header .demoBar{gap:6px}body .site-header .brand small,body .site-header:has(.demoBar) #account-header{display:none!important}body .site-header .brand{padding:0}body .cart-fab{max-width:94vw}body .cart-line{flex-wrap:wrap}body .topbar .breadcrumbs{display:none}#view-analytics.view .kpis article{padding:12px}#view-analytics.view .kpis strong{font-size:18px}#view-analytics.view h1{font-size:26px}#view-analytics.view .week{height:205px}#view-analytics.view .arow{font-size:12px;gap:5px}#view-analytics.view .arow .meat{width:31px;margin-right:6px}#view-analytics.view .split{display:block}#view-analytics .compactActions button{flex:1}body .auth-foot{position:static}body .history-section{padding:13px}body #uSearch{width:100%}}
 @media(prefers-reduced-motion:no-preference){.view.active,.product{animation:appearU .3s ease-out}.is-bumping,.is-added{animation:bumpU .28s ease-out}@keyframes appearU{from{opacity:0;transform:translateY(6px)}}@keyframes bumpU{50%{transform:scale(1.045)}}}
+body .search input,body #account-name,body .history-section h2,body .category-filter-wrap span,body .cart-line,body #cart-dialog h3{color:#f4e8f4}
+body .history-card .demoLink{justify-self:start}
+body .showroom .intro{padding-bottom:10px}
+.showroom #storefront .account-card{display:none}
+.showroom #storefront .intro{padding:28px 0 25px}
+.showroom #storefront .intro h1{font-size:clamp(28px,3vw,42px);margin:10px 0}
+body .catalog-head{border-color:#3e3044}
+body .auth-card input::placeholder,body .search input::placeholder,body .toolbar input::placeholder{color:#ac9cb1}
+body .status-select{padding:9px}
+body .cart-line .qty b{color:#fff}
+body .cart-line .qty button{min-width:34px;min-height:34px}
+body .topbar{gap:7px}
+#view-analytics.view svg.spark{min-width:0;width:100%;height:35px}
+#view-analytics.view article small{color:#c5b7cd}
+#view-analytics.view .plot{scrollbar-color:#895774 #211723;scrollbar-width:thin}
+#view-analytics.view .arow button:first-child{min-width:0;overflow-wrap:anywhere}
+@media(min-width:761px) and (max-width:980px){body .topbar:has(.demoBar) .breadcrumbs{display:none}}
+@media(max-width:700px){
+body .sidebar{max-height:100dvh;padding:14px}
+body .sidebar .brand{padding-bottom:14px}
+body .nav-item{padding:9px 11px}
+body .sidebar .side-label{margin-bottom:5px}
+body #ordersTable,body #recentOrders,body #productsTable,body #clientsTable{display:block;width:100%}
+body .table-wrap table:has(#ordersTable,#recentOrders,#productsTable,#clientsTable){display:block;min-width:0;width:100%}
+body .table-wrap table:has(#ordersTable,#recentOrders,#productsTable,#clientsTable) thead{display:none}
+body :is(#ordersTable,#recentOrders,#productsTable,#clientsTable) tr{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;border-bottom:1px solid #392e40;padding:13px 15px}
+body :is(#ordersTable,#recentOrders,#productsTable,#clientsTable) td{padding:0;border:0;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+body :is(#ordersTable,#recentOrders) td:nth-child(2){flex:1;min-width:50%}
+body :is(#ordersTable,#recentOrders) td:nth-child(3){color:#beafc7;font-size:11px;width:100%}
+body :is(#ordersTable,#recentOrders,#productsTable,#clientsTable) td:last-child{margin-left:auto}
+body #productsTable td:first-child,body #clientsTable td:first-child{width:100%}
+body .demoBar{font-size:11px}
+body .site-header .demoBar a{padding:8px;font-size:12px}
+body .cart-fab{bottom:max(14px,env(safe-area-inset-bottom))}
+#view-analytics.view .kpis article{min-width:0}
+#view-analytics.view .arow button:last-child{width:36px;height:36px}
+}

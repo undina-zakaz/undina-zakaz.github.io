@@ -110,7 +110,7 @@ function group(list,k){
 let all,categories,items
 function row(g){
  const i=groups.indexOf(g),share=all.sales?100*g.sales/all.sales:0
- return '<div class="arow" draggable="true" data-i="'+i+'"><button data-a="detail:'+i+'">'+meatPhoto(g.now[0].name)+esc(g.name)+'<small>'+g.count+' зак. · '+(g.unit?n(g.qty)+' '+esc(g.unit)+' · ':'')+n(Math.round(share*10)/10)+'%</small><i style="background:'+palette[i%6]+';width:'+Math.min(100,share)+'%"></i></button><b>'+rub(g.sales)+'</b>'+btn('add:'+i,selected.includes(g.key)?'✓':'+')+'</div>'
+ return '<div class="arow" draggable="true" data-i="'+i+'"><button data-a="detail:'+i+'">'+meatPhoto(g.key.startsWith('c')?({Свинина:'Шея',Курица:'Филе куриное',Индейка:'Индейка',Утка:'Утка',Фарш:'Фарш'}[g.name]||g.now[0].name):g.now[0].name)+esc(g.name)+'<small>'+g.count+' зак. · '+(g.unit?n(g.qty)+' '+esc(g.unit)+' · ':'')+n(Math.round(share*10)/10)+'%</small><i style="background:'+palette[i%6]+';width:'+Math.min(100,share)+'%"></i></button><b>'+rub(g.sales)+'</b>'+btn('add:'+i,selected.includes(g.key)?'✓':'+')+'</div>'
 }
 function render(){
  all=aggregate('','',rows)
@@ -141,7 +141,7 @@ function render(){
  <div class="kpis">${kpi(booked,all.sales,value(all.prev,'sales'))}<article><small>Заказы</small><strong>${all.count}</strong><small>${delta(all.count,value(all.prev,'count'))}</small>${spark('count')}</article>${kpi('Средний чек',average(all.now),average(all.prev))}${owner?kpi(done?'Валовая прибыль':'Ожидаемая прибыль',all.profit,value(all.prev,'profit')):kpi('Выполнено на',value(all.now.filter(x=>x.status==='Выполнен'),'sales'),value(all.prev.filter(x=>x.status==='Выполнен'),'sales'))}</div>
  ${owner&&all.profit==null?'<small>Для расчёта прибыли укажи закупочные цены на даты заказов. Не хватает цен по позициям: '+items.filter(g=>g.profit==null).length+'.</small>':''}
  <div class="pair"><article><h2>Категории</h2>${categories.length?'<div class="split"><div class="ring" style="background:conic-gradient('+segments+')"><b>'+short(all.sales)+' ₽</b></div><div>'+categories.map(row).join('')+'</div></div>':empty}</article>
- <article><h2>По дням недели</h2><small>${max?'Лидер по сумме · '+['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][weekly.indexOf(max)]:'Нет продаж'}</small><div class="week">${weekly.map((v,i)=>'<div title="'+rub(v)+'"><small>'+short(v)+'</small><i style="height:'+120*v/(max||1)+'px"></i><small>'+['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i]+'</small></div>').join('')}</div><small>Суммы за все дни выбранного периода, ₽</small></article></div>
+ <article><h2>По дням недели</h2><small>${max?'Лидер по сумме · '+['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][weekly.indexOf(max)]:'Нет продаж'}</small><div class="week">${weekly.map((v,i)=>'<div title="'+rub(v)+'"><small>'+short(v)+'</small><i class="'+(v===max?'best':'')+'" style="height:'+146*v/(max||1)+'px"></i><small>'+['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i]+'</small></div>').join('')}</div><small>Суммы за все дни выбранного периода, ₽</small></article></div>
  <article id="uCompare"></article>
  <article><h2>Лучшие позиции</h2><div class="flexa"><input id="uSearch" placeholder="Найти товар" value="${esc(query)}"><select id="uFilter"><option value="">Все категории</option>${categories.map(g=>'<option>'+esc(g.name)+'</option>').join('')}</select><select id="uSort"><option value="sales">По сумме</option><option value="count">По заказам</option>${owner?'<option value="profit">По прибыли</option>':''}</select></div><div id="uRank"></div></article><dialog id="uInfo"></dialog>`
  $('uSort').value=sort;$('uFilter').value=filter
@@ -221,8 +221,9 @@ function toggle(i){
  if(!g)return
  if(selected.includes(g.key))selected=selected.filter(k=>k!==g.key)
  else if(selected.length<4)selected.push(g.key)
- else return toast('Убери одну из четырёх позиций')
+ else {if($('uInfo').open)$('uInfo').close();return toast('Убери одну из четырёх позиций')}
  if($('uInfo').open)$('uInfo').close()
+ if(selected.includes(g.key))toast('В сравнении · '+g.name)
  root.querySelectorAll('[data-i]').forEach(el=>el.lastElementChild.textContent=selected.includes(groups[el.dataset.i].key)?'✓':'+')
  compare()
 }

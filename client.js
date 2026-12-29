@@ -17,7 +17,7 @@ const safe = s => String(s ?? '').replace(/[&<>"']/g, c => ({
   "'": '&#39;'
 }[c]));
 
-const storeSlug = new URLSearchParams(location.search).get('store') || (document.body.classList.contains('showroom')?'example':null);
+const storeSlug = new URLSearchParams(location.search).get('store') || (document.body.classList.contains('showroom')?'example':'magazin-0f6d56bc325f');
 
 let store = null;
 let products = [];
@@ -237,12 +237,23 @@ function renderCart() {
 async function loadHistory() {
   const { data, error } = await supabaseClient
     .from('orders')
-    .select('id,created_at,status,total,order_items(product_name,quantity,price,subtotal)')
+    .select('id,created_at,status,total,order_items(product_id,product_name,quantity,price,subtotal)')
     .eq('customer_id', currentUser.id)
     .order('created_at', { ascending: false });
 
   if (error) throw error;
 
+  $('order-history').onclick = event => {
+    const id=event.target.closest('[data-repeat]')?.dataset.repeat
+    if(!id)return
+    const order=data.find(o=>o.id===id)
+    const available=(order?.order_items||[]).filter(i=>products.some(p=>p.id===i.product_id))
+    if(!available.length)return toast('Этих товаров уже нет в каталоге')
+    for(const i of available)cart[i.product_id]=Math.round(((cart[i.product_id]||0)+Number(i.quantity))*1000)/1000
+    renderCart()
+    $('cart-dialog').showModal()
+    $('checkout-form').querySelector('.notice').textContent=(available.length===order.order_items.length?'Товары добавлены по текущим ценам.':'Часть товаров недоступна. Проверьте состав корзины.')+(document.body.classList.contains('showroom')?' Тестовый заказ.':'')
+  }
   $('order-history').innerHTML = data.length
     ? data.map(o => `
       <article class="history-card">
@@ -254,7 +265,7 @@ async function loadHistory() {
             `${safe(i.product_name)} × ${i.quantity}`
           ).join(' · ')}
         </div>
-        <strong>${money(o.total)}</strong>
+        <strong>${money(o.total)}</strong><button class="demoLink" data-repeat="${safe(o.id)}">Повторить заказ</button>
       </article>
     `).join('')
     : '<div class="empty"><b>Заказов пока нет</b>Здесь появится история ваших покупок.</div>';
@@ -381,7 +392,7 @@ $('cart-lines').addEventListener('click', e => {
 
   if (minus) {
     const id = minus.dataset.minus;
-    cart[id] = (cart[id] || 0) - 1;
+    cart[id] = Math.max(0, (cart[id] || 0) - 1);
 
     if (cart[id] <= 0) delete cart[id];
   }
